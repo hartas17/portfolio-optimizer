@@ -2,15 +2,15 @@
 
 REST API in Python (FastAPI) that estimates an optimal long-only portfolio from a CSV of daily returns.
 
-- **Live URL:** `https://<YOUR_SERVICE_URL>` (see [Deploy](#deploy))
-- **Interactive docs:** `https://<YOUR_SERVICE_URL>/docs`
+- **Live URL:** <https://portfolio-optimizer-production-0278b2af.up.railway.app> (Railway, see [Deploy](#deploy))
+- **Interactive docs:** <https://portfolio-optimizer-production-0278b2af.up.railway.app/docs>
 - **Production architecture (Question 2):** [docs/architecture.md](docs/architecture.md)
 - **How and why it was built this way:** [docs/](docs/README.md) (process log, data analysis, ADRs)
 
 ## Usage
 
 ```bash
-curl -X POST https://<YOUR_SERVICE_URL>/optimize-portfolio \
+curl -X POST https://portfolio-optimizer-production-0278b2af.up.railway.app/optimize-portfolio \
   -H "Content-Type: multipart/form-data" \
   -F "file=@data/returns.csv" \
   -F "risk_level=0.12" \
@@ -93,7 +93,7 @@ data/
   returns.csv          # dataset provided with the exercise
 docs/              # process, data analysis, ADRs, production architecture
 AGENTS.md          # guidance for AI agents / contributors
-Dockerfile, render.yaml, .github/workflows/ci.yml
+Dockerfile, railway.json, render.yaml, .github/workflows/ci.yml
 ```
 
 ## Running locally
@@ -117,14 +117,15 @@ docker run -p 8000:8000 portfolio-optimizer
 
 ## Deploy
 
-The service is a stateless container with a `/health` endpoint. The repo includes a Render Blueprint (`render.yaml`):
+The public instance runs on **Railway**: <https://portfolio-optimizer-production-0278b2af.up.railway.app>
 
-1. Push the repo to GitHub.
-2. In Render: **New → Blueprint**, then select the repo. Render builds the `Dockerfile` and redeploys on every push to `main`.
+- Service `portfolio-optimizer`, environment `production`, built from the `Dockerfile` (settings in `railway.json`, healthcheck on `/health`).
+- Connected to this GitHub repo: every push to `main` redeploys.
+- Railway injects `PORT`; the container listens on it. The instance does not sleep, so there is no cold start.
 
-Note: the Render free tier sleeps when idle, so the first request after a while can take 30–60 s.
+Details, verification results and how to operate it: [docs/deployment.md](docs/deployment.md). Decision: [ADR 0011](docs/adr/0011-deploy-on-railway.md).
 
-Alternative (Google Cloud Run):
+Fallbacks: the Render Blueprint (`render.yaml`, free, sleeps when idle) or Google Cloud Run:
 
 ```bash
 gcloud run deploy portfolio-optimizer --source . --region us-central1 --allow-unauthenticated

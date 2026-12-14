@@ -42,13 +42,20 @@ At this point the James-Stein behaviour (always minimum variance) was flagged as
 - Regression tests were added for each finding: `test_risk_level_changes_the_answer`, `test_covariance_keeps_sample_volatilities`, `test_equal_means_fall_back_to_min_variance`, plus integration tests on the real file (`tests/test_fintual_dataset.py`). 23 tests pass.
 - `scripts/analyze_returns.py` reproduces every number quoted in the docs.
 
-## 4. Lessons
+## 4. Deployment
+
+- Published to GitHub as `hartas17/portfolio-optimizer`. The first HTTPS push failed with 403 because git used the active `gh` account (a work account). Fixed by pointing the remote to the SSH alias `github-personal`, and pinning the personal identity in the repo's local git config.
+- Railway was chosen over the Render plan of ADR 0010. Creating a new Railway project failed (`Free plan resource provision limit exceeded`), so the service was created inside the author's existing Railway project after stopping an unused service there.
+- The Railway CLI linked the folder to the project's *other* service by default; it was unlinked before any upload, and the deploy was done from GitHub instead. Lesson: always check `railway status` before `railway up`.
+- Live at <https://portfolio-optimizer-production-0278b2af.up.railway.app>. Health, the exercise's example request, a binding `risk_level` and the 422 path were verified against the live URL. See [deployment.md](deployment.md) and [ADR 0011](adr/0011-deploy-on-railway.md).
+
+## 5. Lessons
 
 - **Test on the real data early.** Both design flaws were invisible on synthetic data built with the same assumptions as the model.
 - **"Robust" techniques need to be checked against the actual objective and constraints.** Two textbook techniques (James-Stein, Ledoit-Wolf with a scalar target) each looked reasonable in isolation, and each hurt here.
 - **Every API parameter should have an observable effect.** Testing for it (`risk_level` binds) caught a silent failure that the type checks and happy-path tests missed.
 
-## 5. Known limitations and next steps
+## 6. Known limitations and next steps
 
 - μ is purely historical (2023–2025, a strong period for tech and gold). Next step: Black-Litterman with the investment team's views, or longer histories.
 - No transaction costs or current holdings (no turnover penalty). Both are easy to add as cvxpy terms.

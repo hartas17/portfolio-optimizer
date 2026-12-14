@@ -50,4 +50,5 @@ uv run python scripts/analyze_returns.py --out docs/analysis-output.md  # number
 
 - Code, comments and docs in English.
 - Ruff (line length 100). Type hints on public functions.
-- Deployment (Render, Cloud Run) and pushes to GitHub are done by the author, not by agents.
+- Deployment and pushes to GitHub are done by the author, not by agents. The live instance is on Railway (see `docs/deployment.md`); `main` auto-deploys.
+- This is a personal project of the GitHub account `hartas17`. Push over SSH via the `github-personal` host alias, never with a work account.

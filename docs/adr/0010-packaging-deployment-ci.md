@@ -1,6 +1,6 @@
 # 0010. Docker image, Render deploy, GitHub Actions CI
 
-- Status: Accepted
+- Status: Accepted. The choice of Render was **superseded by [0011](0011-deploy-on-railway.md)** (Railway); the Docker image and CI still apply.
 - Date: 2026-12-14
 
 ## Context

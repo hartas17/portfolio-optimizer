@@ -15,6 +15,7 @@ Format: [Michael Nygard's template](https://cognitect.com/blog/2011/11/15/docume
 | [0007](0007-sample-means-regularised-by-box-constraints.md) | Sample means, regularised by `max_weight` | Accepted |
 | [0008](0008-csv-input-contract.md) | CSV input contract and cleaning rules | Accepted |
 | [0009](0009-error-contract.md) | Error contract: 422 with the minimum feasible risk | Accepted |
-| [0010](0010-packaging-deployment-ci.md) | Docker image, Render deploy, GitHub Actions CI | Accepted |
+| [0010](0010-packaging-deployment-ci.md) | Docker image, Render deploy, GitHub Actions CI | Accepted; Render part **superseded by 0011** |
+| [0011](0011-deploy-on-railway.md) | Deploy the review instance on Railway | Accepted |
 
 Production architecture (Question 2 of the exercise) is in [../architecture.md](../architecture.md). It is a proposal, not a decision already applied in this repo.
