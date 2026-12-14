@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+      - name: Docs numbers are up to date
+        run: |
+          uv run python scripts/analyze_returns.py --out docs/analysis-output.md
+          git diff --exit-code docs/analysis-output.md
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t portfolio-optimizer .
+      - name: Smoke test
+        run: |
+          docker run -d -p 8000:8000 --name po portfolio-optimizer
+          for i in $(seq 1 20); do curl -fs localhost:8000/health && break; sleep 1; done
+          python3 - <<'PY'
+          import csv, random
+          random.seed(1)
+          tickers = [f"T{i}" for i in range(10)]
+          with open("r.csv", "w", newline="") as f:
+              w = csv.writer(f); w.writerow(["date", *tickers])
+              for d in range(300):
+                  w.writerow([f"d{d}", *[round(random.gauss(0.0004, 0.01), 6) for _ in tickers]])
+          PY
+          curl -fsS -X POST localhost:8000/optimize-portfolio \
+            -F "file=@r.csv" -F "risk_level=1.0" -F "max_weight=0.15"
